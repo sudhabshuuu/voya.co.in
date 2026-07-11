@@ -1,0 +1,25 @@
+import { Hero } from '../components/home/Hero';
+import { Services } from '../components/home/Services';
+import { FeaturedTrips } from '../components/home/FeaturedTrips';
+import { RentalsPreview } from '../components/home/RentalsPreview';
+import { EventsPreview } from '../components/home/EventsPreview';
+import { Stats } from '../components/home/Stats';
+import { Testimonials } from '../components/home/Testimonials';
+import { Gallery } from '../components/home/Gallery';
+import { Newsletter } from '../components/home/Newsletter';
+
+export default function Home() {
+  return (
+    <div className="flex flex-col w-full">
+      <Hero />
+      <Services />
+      <FeaturedTrips />
+      <RentalsPreview />
+      <EventsPreview />
+      <Stats />
+      <Testimonials />
+      <Gallery />
+      <Newsletter />
+    </div>
+  );
+}

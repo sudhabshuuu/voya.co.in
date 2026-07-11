@@ -1,0 +1,146 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Fuel, Settings, X } from 'lucide-react';
+import rentalsData from '../data/rentals.json';
+
+export default function Rentals() {
+  const [selectedType, setSelectedType] = useState('All');
+  const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
+
+  const types = ['All', 'Bike Rentals', 'Car Rentals'];
+
+  const filteredRentals = rentalsData.filter(rental => 
+    selectedType === 'All' || rental.type === selectedType
+  );
+
+  return (
+    <div className="min-h-screen bg-background pb-24">
+      {/* Header */}
+      <div className="bg-card/50 border-b border-border pt-20 pb-12 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?q=80&w=2000&auto=format&fit=crop')] opacity-10 bg-cover bg-center mix-blend-luminosity" />
+        <div className="container mx-auto px-4 md:px-6 relative z-10">
+          <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-4">Vehicle Rentals</h1>
+          <p className="text-xl text-muted-foreground max-w-2xl">Premium bikes and luxury cars for your next adventure. Self-drive or chauffeur options available.</p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="container mx-auto px-4 md:px-6 py-8">
+        <div className="flex justify-center gap-4 mb-12">
+          {types.map(type => (
+            <button
+              key={type}
+              onClick={() => setSelectedType(type)}
+              className={`px-6 py-2.5 rounded-full text-sm font-medium transition-colors ${
+                selectedType === type 
+                  ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/25' 
+                  : 'bg-card border border-border text-foreground hover:border-primary/50'
+              }`}
+            >
+              {type}
+            </button>
+          ))}
+        </div>
+
+        {/* Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredRentals.map((rental, index) => (
+            <motion.div
+              key={rental.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: index * 0.1 }}
+              className="bg-card rounded-2xl p-4 border border-border hover:border-primary/50 transition-all group flex flex-col"
+            >
+              <div className="aspect-[4/3] rounded-xl overflow-hidden mb-5 relative shrink-0">
+                <div className="absolute top-3 left-3 px-2 py-1 rounded bg-background/80 backdrop-blur-md text-[10px] uppercase tracking-wider font-bold z-10">
+                  {rental.type}
+                </div>
+                <img 
+                  src={rental.image} 
+                  alt={rental.name} 
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              
+              <div className="flex flex-col flex-1">
+                <h3 className="font-bold text-lg mb-4">{rental.name}</h3>
+                
+                <div className="flex items-center justify-between text-sm text-muted-foreground mb-5 pb-5 border-b border-border mt-auto">
+                  <div className="flex items-center gap-1.5">
+                    <Fuel size={16} className="text-primary" /> {rental.fuelType}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Settings size={16} className="text-primary" /> {rental.transmission}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-2xl font-bold">${rental.pricePerDay}</span>
+                    <span className="text-xs text-muted-foreground">/day</span>
+                  </div>
+                  <button 
+                    onClick={() => setSelectedVehicle(rental)}
+                    className="text-sm font-medium px-5 py-2.5 rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                  >
+                    Reserve
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      {/* Booking Modal */}
+      <AnimatePresence>
+        {selectedVehicle && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-card border border-border rounded-3xl p-6 md:p-8 max-w-md w-full relative shadow-2xl"
+            >
+              <button 
+                onClick={() => setSelectedVehicle(null)}
+                className="absolute top-4 right-4 p-2 rounded-full hover:bg-accent/10 transition-colors"
+              >
+                <X size={20} />
+              </button>
+              
+              <h2 className="text-2xl font-bold mb-2">Reserve Vehicle</h2>
+              <p className="text-muted-foreground mb-6">{selectedVehicle.name} - ${selectedVehicle.pricePerDay}/day</p>
+              
+              <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); alert('Reservation request sent!'); setSelectedVehicle(null); }}>
+                <div>
+                  <label className="block text-sm font-medium mb-1.5">Full Name</label>
+                  <input type="text" required className="w-full bg-background border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary transition-colors" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1.5">Phone Number</label>
+                  <input type="tel" required className="w-full bg-background border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary transition-colors" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-1.5">Pickup Date</label>
+                    <input type="date" required className="w-full bg-background border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary transition-colors text-foreground" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1.5">Return Date</label>
+                    <input type="date" required className="w-full bg-background border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary transition-colors text-foreground" />
+                  </div>
+                </div>
+                
+                <button type="submit" className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold hover:bg-primary/90 transition-colors mt-4 shadow-lg shadow-primary/20">
+                  Confirm Reservation
+                </button>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
